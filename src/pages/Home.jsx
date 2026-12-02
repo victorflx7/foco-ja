@@ -11,7 +11,14 @@ const navigate = useNavigate();
 
     return (
         <>
-        <Header></Header>
+        <Header>
+          <button
+              className="h-10 px-6 py-7 bg-[#7AFFC3] rounded-4xl hover:bg-[#55EBA5] flex flex-row justify-center gap-3 items-center transition-all duration-300 ease-out hover:bg-[#55EBA5] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 cursor-pointer" onClick={() => navigate("/Login")}
+            >
+              <img src="login_icon.svg" className="h-5 cursor-pointer" />
+              <p className="font-bold text-[#202923]"> Login </p>
+            </button>
+        </Header>
       <main>
         <br />
         <div id="blobs_section" className="flex flex-row ">
