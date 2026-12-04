@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import "../src/App.css";
-import "../src/index.css";
+import "../../src/App.css";
+import "../../src/index.css";
 
 function Header({ children }) {
     const navigate = useNavigate();

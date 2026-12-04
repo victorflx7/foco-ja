@@ -8,8 +8,8 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { auth } from "../../firebase";
-import Header from "../../components/Header";
-import Footer from "../../components/Footer";
+import Header from "../components/Header"
+import Footer from "../components/Footer";
 
 
 function Login() {
