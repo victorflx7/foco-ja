@@ -82,9 +82,9 @@ const navigate = useNavigate();
                 className="flex flex-col bg-white border-[#D1DDD6] border rounded-2xl p-6 text-left gap-3 shadow-sm card-animado"
               >
                 <div className="flex bg-[#7AFFC3] size-17 rounded-4xl items-center justify-center">
-                  <img src="pomo.svg" className="h-10" />
+                  <img src="learning2.svg" className="h-10" />
                 </div>
-                <h1 className="text-2xl font-semibold">Técnica Pomodoro</h1>
+                <h1 className="text-2xl font-semibold">Técnica Feymann</h1>
                 <p className="text-sm text-gray-600 leading-relaxed">
                   Divide o teu tempo em blocos de foco de 25 minutos, com
                   pequenas pausas. Ajuda a manter a concentração e a evitar a
@@ -96,9 +96,9 @@ const navigate = useNavigate();
                 className="flex flex-col bg-white border-[#D1DDD6] border rounded-2xl p-6 text-left gap-3 shadow-sm card-animado"
               >
                 <div className="flex bg-[#7AFFC3] size-17 rounded-4xl items-center justify-center">
-                  <img src="flash.svg" className="h-10" />
+                  <img src="learning.svg" className="h-12" />
                 </div>
-                <h1 className="text-2xl font-semibold">Flashcards</h1>
+                <h1 className="text-2xl font-semibold">Mapa Mental</h1>
                 <p className="text-sm text-gray-600 leading-relaxed">
                   Transforma os teus estudos numa experiência mais dinâmica com
                   cartões de pergunta e resposta. Memoriza conceitos
