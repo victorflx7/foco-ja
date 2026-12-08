@@ -9,7 +9,6 @@ import {
 } from "firebase/auth";
 import { auth } from "../../firebase";
 import Header from "../components/Header"
-import Footer from "../components/Footer";
 
 
 function Login() {
@@ -21,7 +20,6 @@ function Login() {
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
-  const [contador, setContador] = useState(0);
   const [exibirSenha, setExibirSenha] = useState(false);
   const [exibirConfirmarSenha, setExibirConfirmarSenha] = useState(false);
   const traduzirErro = (codigo) => {
@@ -168,7 +166,7 @@ function Login() {
 
                     <br />
                     <div className="flex flex-col gap-5 -translate-y-3 ">
-                      <div className="flex flex-row justify-center items-center text-black bg-[#7AFFC3] px-30 py-4 rounded-4xl hover:bg-[#55EBA5] shadow-md transition-all duration-300 ease-out hover:bg-[#55EBA5] hover:shadow-lg hover:-translate-y-1 active:translate-y-0 active:scale-95 cursor-pointer ">
+                      <div className="flex flex-row justify-center items-center text-black bg-[#7AFFC3] px-30 py-4 rounded-4xl shadow-md transition-all duration-300 ease-out hover:bg-[#55EBA5] hover:shadow-lg hover:-translate-y-1 active:translate-y-0 active:scale-95 cursor-pointer ">
                         <button className="flex flex-row justify-between items-center gap-3 texto-animado text-sm font-bold text-[#202923] cursor-pointer">
                           {modoCadastro ? "Crie sua conta" : "Entrar"}
                           <img

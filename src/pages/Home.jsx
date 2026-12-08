@@ -1,6 +1,3 @@
-import { useState } from "react";
-import "../App.css"
-import "../index.css"
 import Header from "../components/Header"
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
@@ -13,7 +10,7 @@ const navigate = useNavigate();
         <>
         <Header>
           <button
-              className="h-10 px-6 py-7 bg-[#7AFFC3] rounded-4xl hover:bg-[#55EBA5] flex flex-row justify-center gap-3 items-center transition-all duration-300 ease-out hover:bg-[#55EBA5] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 cursor-pointer" onClick={() => navigate("/Login")}
+              className="h-10 px-6 py-7 bg-[#7AFFC3] rounded-4xl flex flex-row justify-center gap-3 items-center transition-all duration-300 ease-out hover:bg-[#55EBA5] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 cursor-pointer" onClick={() => navigate("/Login")}
             >
               <img src="login_icon.svg" className="h-5 cursor-pointer" />
               <p className="font-bold text-[#202923]"> Login </p>
@@ -45,7 +42,7 @@ const navigate = useNavigate();
           </div>
           <br />
           <div
-            className="flex flex-row text-black bg-[#7AFFC3] px-9 py-5 rounded-4xl hover:bg-[#55EBA5] shadow-md transition-all duration-300 ease-out hover:bg-[#55EBA5] hover:shadow-lg hover:-translate-y-1 active:translate-y-0 active:scale-95 cursor-pointer"
+            className="flex flex-row text-black bg-[#7AFFC3] px-9 py-5 rounded-4xl hover:bg-[#55EBA5] shadow-md transition-all duration-300 ease-out hover:shadow-lg hover:-translate-y-1 active:translate-y-0 active:scale-95 cursor-pointer"
           >
             <br />
             <div className="texto-animado">
@@ -62,7 +59,7 @@ const navigate = useNavigate();
           <div className="text-center">
             <h1 className="p-6 text-black font-bold text-4xl tracking-tighter">
               Técnicas comprovadas <br /> de um estudo{" "}
-              <span className="bg-gradient-to-r from-[#7AFFC3] to-[#20B981] bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-[#7AFFC3] to-[#20B981] bg-clip-text text-transparent">
                 mais eficiente
               </span>
             </h1>
@@ -78,21 +75,19 @@ const navigate = useNavigate();
           >
             <div id="organizacao" className="grid grid-cols-2 gap-5">
               <div
-                id="cartao_pomodoro"
+                id="cartao_feynman"
                 className="flex flex-col bg-white border-[#D1DDD6] border rounded-2xl p-6 text-left gap-3 shadow-sm card-animado"
               >
                 <div className="flex bg-[#7AFFC3] size-17 rounded-4xl items-center justify-center">
                   <img src="learning2.svg" className="h-10" />
                 </div>
-                <h1 className="text-2xl font-semibold">Técnica Feymann</h1>
+                <h1 className="text-2xl font-semibold">Técnica Feynman</h1>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Divide o teu tempo em blocos de foco de 25 minutos, com
-                  pequenas pausas. Ajuda a manter a concentração e a evitar a
-                  procrastinação.
+                  Escolha um tema, explique com suas palavras como se ensinasse uma criança, encontre as lacunas e reescreva de forma mais simples. Explicar mostra o que você realmente sabe e o que ainda precisa revisar.
                 </p>
               </div>
               <div
-                id="cartao_flashcard"
+                id="cartao_mapa_mental"
                 className="flex flex-col bg-white border-[#D1DDD6] border rounded-2xl p-6 text-left gap-3 shadow-sm card-animado"
               >
                 <div className="flex bg-[#7AFFC3] size-17 rounded-4xl items-center justify-center">
@@ -100,11 +95,7 @@ const navigate = useNavigate();
                 </div>
                 <h1 className="text-2xl font-semibold">Mapa Mental</h1>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Transforma os teus estudos numa experiência mais dinâmica com
-                  cartões de pergunta e resposta. Memoriza conceitos
-                  importantes, revê conteúdos das tuas disciplinas e testa os
-                  teus conhecimentos de forma prática e interativa, ao teu
-                  próprio ritmo.
+                  Coloque o tema no centro e vá abrindo ramificações com os conceitos relacionados, conectando as ideias. Ajuda a enxergar a estrutura do assunto, entender como as partes se relacionam e memorizar com mais facilidade.
                 </p>
               </div>
               <div
@@ -112,7 +103,7 @@ const navigate = useNavigate();
                 className="flex flex-col bg-white border-[#D1DDD6] border rounded-2xl p-6 text-left gap-3 shadow-sm card-animado"
               >
                 <div className="flex bg-[#7AFFC3] size-17 rounded-4xl items-center justify-center">
-                  <img src="active_recall_icon.svg" className="h-13" />
+                  <img src="active_recall.svg" className="h-10" />
                 </div>
                 <h1 className="text-2xl font-semibold">Active Recall (Recordação Ativa)</h1>
                 <p className="text-sm text-gray-600 leading-relaxed">

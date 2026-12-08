@@ -1,25 +1,28 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const itens = [
-  { nome: "Método Feymann", icone: "/learning2.svg" },
+  {nome: "Dashboard", icone: "/dashboard_icon.svg", caminho: "/dashboard"},
+  { nome: "Método Feynman", icone: "/learning2.svg", caminho: "/feynman"},
   { nome: "Spaced Repetition", icone: "/spaced_repetition_icon.svg" },
-  { nome: "Active Recall", icone: "/active_recall_icon.svg", tamanho:"h-9"  },
+  { nome: "Active Recall", icone: "/active_recall.svg",},
   { nome: "Mapa Mental", icone: "/learning.svg" , tamanho: "h-8"},
 ];
 
 function SideMenu() {
+  const navigate = useNavigate()
   const [menuAberto, setMenuAberto] = useState(false);
-
+  const location = useLocation()
   return (
     <aside
       className={`bg-[#F8FAF9] min-h-screen overflow-hidden border-r-2 border-[#b7ffd4] transition-all duration-300 ${
         menuAberto ? "w-64" : "w-21"
-      }`}
+      } font-bold`}
     >
       <div className="flex items-center h-24 px-5 border-b border-[#b7ffd4]">
         <button
           type="button"
-          onClick={() => setMenuAberto((aberto) => !aberto)}
+          onClick={() => setMenuAberto((menuaberto) => !menuaberto)}
           className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#7AFFC3] hover:bg-[#55EBA5] hover:shadow-md transition-all duration-300 cursor-pointer"
         >
           <img src="/menu_icon.svg" className="h-5" />
@@ -32,7 +35,9 @@ function SideMenu() {
             <li key={item.nome}>
               <button
                 type="button"
-                className="flex w-full items-center gap-4 px-5 py-4 text-left font-medium text-[#202923] hover:bg-[#7AFFC3]/30 transition-colors duration-300 cursor-pointer"
+                className={`flex w-full items-center gap-4 px-5 py-4 text-left text-[#202923] hover:bg-[#7AFFC3]/30 transition-colors duration-300 cursor-pointer ${
+                  location.pathname == item.caminho ? "bg-[#7AFFC3]/70 border-l-4 border-[#20B981]" : "border-l-4 border-transparent" 
+                }`} onClick={() => navigate(item.caminho)}
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#7AFFC3]">
                   <img src={item.icone} className={item.tamanho ?? "h-7"} />
