@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 const itens = [
   {nome: "Dashboard", icone: "/dashboard_icon.svg", caminho: "/dashboard"},
-  { nome: "Método Feynman", icone: "/learning2.svg", caminho: "/feynman"},
+  { nome: "Método Feynman", icone: "/learning2.svg", caminho: "/dashboard/feynman"},
   { nome: "Spaced Repetition", icone: "/spaced_repetition_icon.svg" },
   { nome: "Active Recall", icone: "/active_recall.svg",},
   { nome: "Mapa Mental", icone: "/learning.svg" , tamanho: "h-8"},

@@ -5,6 +5,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SideMenu from "../components/SideMenu";
 import User from "../components/User";
+import { Outlet } from "react-router-dom";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -18,12 +19,10 @@ function Dashboard() {
           </Header>
           <main className="flex-1">
             <div className="flex text-center items-center justify-center">
-              <h1 className="text text-amber-950">
-                Seja Bem Vindo a Dashboard do Foco Já!
-              </h1>
-            </div>
+              <Outlet/>   
+            </div>  
           </main>
-          <Footer></Footer>
+          <Footer/>
         </div>
       </div>
     </>
