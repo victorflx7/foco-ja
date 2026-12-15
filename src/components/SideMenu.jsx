@@ -15,7 +15,7 @@ function SideMenu() {
   const location = useLocation()
   return (
     <aside
-      className={`bg-[#F8FAF9] min-h-screen overflow-hidden border-r-2 border-[#b7ffd4] transition-all duration-300 shadow- ${
+      className={`bg-[#F8FAF9] min-h-screen overflow-hidden border-r-2 border-[#b7ffd4] transition-all duration-300 shrink-0 shadow- ${
         menuAberto ? "w-64" : "w-22"
       } font-bold`}
     >
