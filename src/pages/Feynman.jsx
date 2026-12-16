@@ -1,13 +1,47 @@
 import { useState } from "react";
+import { salvarNota } from "../services/functionSave";
+import { auth } from "../../firebase";
+
 
 function Feynman() {
   const [etapa, setEtapa] = useState(1);
-  const [tema, setTema] = useState(1);
-  const [explicar, setExplicar] = useState(1);
-  const [lacunas, setLacunas] = useState(1);
-  const [simplificar, setSimplificar] = useState(1);
-  const [resumo, setResumo] = useState(1);
+  const [tema, setTema] = useState("");
+  const [explicar, setExplicar] = useState("");
+  const [lacunas, setLacunas] = useState("");
+  const [simplificar, setSimplificar] = useState("");
+  const [resumo, setResumo] = useState("");
   
+  async function avancar() {
+  if (etapa === 5) {
+    try {
+      const id = auth.currentUser?.uid;
+
+      if (!id) {
+        console.log("Usuário não autenticado");
+        return;
+      }
+
+      await salvarNota(id, {
+        tema,
+        explicar,
+        lacunas,
+        simplificar
+      });
+
+      console.log("Salvo no Firebase!");
+
+    } catch (erro) {
+      console.error("Erro ao salvar:", erro);
+      return;
+    }
+  }
+
+  setEtapa(Math.min(etapa + 1, 6));
+}
+
+console.log("Etapa atual:", etapa);
+console.log("Tema:", tema);
+
   return (
     <>
       <div className="flex flex-col">
@@ -261,29 +295,29 @@ function Feynman() {
                   <input
                     type="text"
                     className="w-80 rounded-xl border border-gray-300 py-4 px-4 text-center shadow-sm placeholder-green-300 placeholder:text-center focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                    placeholder="Digite o tema desejado"
+                    placeholder="Digite o tema desejado" value={tema} onChange={(e) => setTema(e.target.value)}
                   />
                 </div>
               )}
               {etapa === 2 && (
                 <div className="flex flex-col items-center gap-8">
                   <h1 className="text-2xl font-bold">Agora explique-o</h1>
-                  <input
+                  <textarea
                     type="text"
                     className="w-11/12 rounded-xl border border-gray-300 py-6 px-4 text-center shadow-sm placeholder-green-300 placeholder:text-center focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                    placeholder="Explique o tema"
+                    placeholder="Explique o tema" value={explicar} onChange={(e) => setExplicar(e.target.value)}
                   />
                 </div>
               )}
               {etapa === 3 && (
-                <div className="flex flex-col items-center gap-3">
+                <div className="flex flex-col items-center text-center gap-3">
                   <h1 className="text-2xl font-bold">
                     Teve partes que não entendeu?
                   </h1>
-                  <input
+                  <textarea
                     type="text"
-                    className="w-11/12 rounded-xl border border-gray-300 py-30 text-center shadow-sm placeholder-green-300 placeholder:text-center focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                    placeholder="Diga o que não entendeu"
+                    className=" w-11/12 py-6 px-4 rounded-xl border border-gray-300 text-center shadow-sm placeholder-green-300 placeholder:text-center focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                    placeholder="Diga o que não entendeu" value={lacunas} onChange={(e) => setLacunas(e.target.value)}
                   />
                 </div>
               )}
@@ -292,10 +326,10 @@ function Feynman() {
                   <h1 className="text-2xl font-bold">
                     Tente simplificar o assunto com suas palavras
                   </h1>
-                  <input
+                  <textarea
                     type="text"
-                    className="w-11/12 rounded-xl border border-gray-300 py-30 text-center shadow-sm placeholder-green-300 placeholder:text-center focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                    placeholder="Simplifique"
+                    className="w-11/12 rounded-xl border border-gray-300 py-6 px-4 text-center shadow-sm placeholder-green-300 placeholder:text-center focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                    placeholder="Simplifique" value={simplificar} onChange={(e) => setSimplificar(e.target.value)}
                   />
                 </div>
               )}
@@ -327,8 +361,8 @@ function Feynman() {
               )}
             {etapa >= 1 && etapa < 6 && <div className="flex ml-auto px-4">
               <button
-                className="flex flex-row justify-center items-center gap-2 w-40 h-10 border rounded-lg shadow-sm border-gray-300 cursor-pointer text-sm text-white bg-[#059669]"
-                onClick={() => setEtapa(Math.min(etapa + 1,6))}
+                className="flex flex-row justify-center items-center gap-2 w-40 h-10 border rounded-lg shadow-sm border-gray-300 cursor-pointer text-sm text-white bg-[#059669]" onClick={avancar}
+                
               >
                 <p className="font-semibold">Próximo Passo</p>
                 <img src="/arrow_icon_white.svg" className="h-4" />
