@@ -33,22 +33,22 @@ function Atividades() {
           <div className="col-span-3 grid grid-cols-3 bg-gray-50 border-b border-gray-200">
             <div className="flex flex-row gap-1.5 items-center px-5 py-4">
               <img src="/theme_icon.svg" className="h-5" />
-              <p className="font-bold">Tema</p>
+              <p className="font-bold text-sm">Tema</p>
             </div>
             <div className="flex flex-row gap-1.5 items-center px-5 py-4">
               <img src="/method_icon.svg" className="h-5" />
-              <p className="font-bold">Método</p>
+              <p className="font-bold text-sm">Método</p>
             </div>
             <div className="flex flex-row gap-1.5 items-center px-5 py-4">
               <img src="/time_icon.svg" className="h-5" />
-              <p className="font-bold">Criado em</p>
+              <p className="font-bold text-sm">Criado em</p>
             </div>
           </div>
           {atividades.map((atividade) => (
             <>
-              <p className="font-semibold px-5 py-4">{atividade.tema}</p>
-              <p className="font-semibold px-5 py-4">{atividade.metodo}</p>
-              <p className="font-semibold px-5 py-4">
+              <p className="font-semibold px-5 py-4 text-sm">{atividade.tema}</p>
+              <p className="font-semibold px-5 py-4 text-sm">{atividade.metodo}</p>
+              <p className="font-semibold px-5 py-4 text-sm">
                 {atividade.criadoEm?.toDate().toLocaleDateString("pt-BR")}
               </p>
               <div className="col-span-3 border-b border-gray-200"></div>

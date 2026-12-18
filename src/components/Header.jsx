@@ -7,17 +7,17 @@ function Header({ children }) {
     return (
         <>
         <header>
-        <div className="flex items-center px-10 py-5 justify-between">
+        <div className="flex items-center px-6 py-3 justify-between">
           <div
             id="bloco-esquerda"
             className="flex gap-6 justify-center items-center"
           >
-            <img src="/logo.svg" className="h-8 justify-items-start cursor-pointer" onClick={() => navigate("/")} />
+            <img src="/logo.svg" className="h-7 justify-items-start cursor-pointer" onClick={() => navigate("/")} />
             <div className="flex flex-col justify-center">
-              <h1 className="text-3xl bg-linear-to-r from-[#7AFFC3] to-[#20B981] bg-clip-text text-transparent font-bold tracking-tighter">
+              <h1 className="text-2xl bg-linear-to-r from-[#7AFFC3] to-[#20B981] bg-clip-text text-transparent font-bold tracking-tighter">
                 Foco Já
               </h1>
-              <p className="text-gray-500">
+              <p className="text-gray-500 text-sm">
                 “Pequenos passos, grandes conquistas.”
               </p>
             </div>

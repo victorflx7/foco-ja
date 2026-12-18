@@ -17,8 +17,8 @@ function Dashboard() {
           <Header>
             <User/>
           </Header>
-          <div className="border border-gray-200 -translate-y-1 shadow-sm"/>
-          <main className="flex-1">
+          <div className="border border-gray-200 shadow-sm"/>
+          <main className="flex-1 min-w-0 flex flex-col">
               <Caminho/>
               <Outlet/>  
           </main>
