@@ -287,9 +287,10 @@ console.log("Tema:", tema);
               Resumo
             </h1>
             </div>}
-          <div className="flex flex-col border border-gray-200 shadow-sm py-6 rounded-sm min-h-125">
-            <div className="flex flex-col flex-1 justify-center text-center">
+          <div className="flex flex-col border border-gray-200 shadow-sm py-6 rounded-sm min-h-125 gap-4">
+            
               {etapa === 1 && (
+                <div className="flex flex-col flex-1 justify-center text-center">
                 <div className="flex flex-col items-center justify-center gap-3">
                   <h1 className="text-2xl font-bold">Tema:</h1>
                   <input
@@ -298,8 +299,10 @@ console.log("Tema:", tema);
                     placeholder="Digite o tema desejado" value={tema} onChange={(e) => setTema(e.target.value)}
                   />
                 </div>
+                </div>
               )}
               {etapa === 2 && (
+                <div className="flex flex-col flex-1 justify-center text-center">
                 <div className="flex flex-col items-center gap-8">
                   <h1 className="text-2xl font-bold">Agora explique-o</h1>
                   <textarea
@@ -308,8 +311,10 @@ console.log("Tema:", tema);
                     placeholder="Explique o tema" value={explicar} onChange={(e) => setExplicar(e.target.value)}
                   />
                 </div>
+                </div>
               )}
               {etapa === 3 && (
+                <div className="flex flex-col flex-1 justify-center text-center">
                 <div className="flex flex-col items-center text-center gap-3">
                   <h1 className="text-2xl font-bold">
                     Teve partes que não entendeu?
@@ -320,8 +325,10 @@ console.log("Tema:", tema);
                     placeholder="Diga o que não entendeu" value={lacunas} onChange={(e) => setLacunas(e.target.value)}
                   />
                 </div>
+                </div>
               )}
               {etapa === 4 && (
+                <div className="flex flex-col flex-1 justify-center text-center">
                 <div className="flex flex-col items-center gap-3">
                   <h1 className="text-2xl font-bold">
                     Tente simplificar o assunto com suas palavras
@@ -332,10 +339,34 @@ console.log("Tema:", tema);
                     placeholder="Simplifique" value={simplificar} onChange={(e) => setSimplificar(e.target.value)}
                   />
                 </div>
+                </div>
               )}
               {etapa === 5 && (
-                <div className="flex flex-col items-center gap-3">
-                  <h1 className="text-2xl font-bold">Resumo</h1>
+                <div className="flex flex-col items-center gap-4 flex-1">
+                  <div className="flex flex-col px-7 mr-auto">
+                  <h1 className="text-lg text-[#363853]">Tema</h1>
+                  <p className="text-2xl font-bold">{tema}</p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full px-7 ">
+                  <div className="border border-gray-300 bg-gray-100 min-h-40 rounded-sm min-w-0">
+                    <div className="px-4 py-2">
+                    <h1 className="text-gray-700 font-bold">Sua primeira explicação</h1>
+                    <p className="wrap-break-words whitespace-pre-wrap">{lacunas}</p>
+                    </div>
+                    </div>
+                      <div className="border border-green-300 bg-green-100 rounded-sm min-h-40 min-w-0">
+                        <div className="px-4 py-2">
+                    <h1 className="text-green-700 font-bold">Versão simplificada</h1>
+                    <p>{simplificar}</p>
+                    </div>
+                    </div>
+                      <div className="border border-amber-300 bg-amber-200 min-h-40 rounded-sm min-w-0  md:col-span-2 ">
+                    <div className="px-4 py-2">
+                    <h1 className="text-amber-700 font-bold">Onde travei</h1>
+                    <p className="wrap-break-words whitespace-pre-wrap">{lacunas}</p>
+                    </div>
+                    </div>
+                    </div>
                 </div>
               )}
               {etapa === 6 && (
@@ -346,10 +377,9 @@ console.log("Tema:", tema);
                   </div>
                 </div>
               )}
-            </div>
             <div className="flex mt-auto justify-between">
               {etapa > 1 && etapa < 6 && (
-                <div className="flex px-4">
+                <div className="flex px-7">
                   <button
                     className="flex flex-row justify-center items-center gap-2 w-40 h-10 border rounded-lg shadow-sm border-gray-300 cursor-pointer text-sm text-gray-500 bg-white"
                     onClick={() => setEtapa(etapa - 1)}
@@ -359,7 +389,7 @@ console.log("Tema:", tema);
                   </button>
                 </div>
               )}
-            {etapa >= 1 && etapa < 6 && <div className="flex ml-auto px-4">
+            {etapa >= 1 && etapa < 6 && <div className="flex ml-auto px-7">
               <button
                 className="flex flex-row justify-center items-center gap-2 w-40 h-10 border rounded-lg shadow-sm border-gray-300 cursor-pointer text-sm text-white bg-[#059669]" onClick={avancar}
                 
