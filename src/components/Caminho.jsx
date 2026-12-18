@@ -1,12 +1,5 @@
 import { useLocation } from "react-router-dom";
-
-const itens = [
-  {nome: "Dashboard", icone: "/dashboard_icon.svg", caminho: "/dashboard"},
-  { nome: "Método Feynman", icone: "/learning2.svg", caminho: "/dashboard/feynman"},
-  { nome: "Spaced Repetition", icone: "/spaced_repetition_icon.svg" },
-  { nome: "Active Recall", icone: "/active_recall.svg",},
-  { nome: "Mapa Mental", icone: "/learning.svg" , tamanho: "h-8"},
-];
+import { itens } from "./SideMenu";
 
 function Caminho() {
     const location = useLocation();

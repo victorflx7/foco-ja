@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const itens = [
+export const itens = [
   {nome: "Dashboard", icone: "/dashboard_icon.svg", caminho: "/dashboard"},
+  { nome: "Atividades", icone: "/task_icon.svg" , tamanho: "h-8", caminho: "/dashboard/atividades"},
   { nome: "Método Feynman", icone: "/learning2.svg", caminho: "/dashboard/feynman"},
   { nome: "Spaced Repetition", icone: "/spaced_repetition_icon.svg" },
   { nome: "Active Recall", icone: "/active_recall.svg",},
