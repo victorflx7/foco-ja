@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export const itens = [
-  {nome: "Dashboard", icone: "/dashboard_icon.svg", caminho: "/dashboard", tamanho: "h-5"},
-  { nome: "Atividades", icone: "/task_icon.svg" , tamanho: "h-6", caminho: "/dashboard/atividades"},
+  {nome: "Dashboard", icone: "/dashboard_icon.svg", caminho: "/dashboard", tamanho: "h-6"},
+  { nome: "Atividades", icone: "/task_icon.svg" , tamanho: "h-7", caminho: "/dashboard/atividades"},
   { nome: "Método Feynman", icone: "/learning2.svg", caminho: "/dashboard/feynman", tamanho: "h-6"},
   { nome: "Spaced Repetition", icone: "/spaced_repetition_icon.svg", tamanho: "h-6" },
   { nome: "Active Recall", icone: "/active_recall.svg", tamanho: "h-6"},
@@ -20,7 +20,7 @@ function SideMenu() {
         menuAberto ? "w-56" : "w-20"
       } font-bold`}
     >
-      <div className="flex items-center h-18 px-5 border-b border-[#b7ffd4]">
+      <div className="flex items-center h-18 px-6 border-b border-[#b7ffd4]">
         <button
           type="button"
           onClick={() => setMenuAberto((menuaberto) => !menuaberto)}

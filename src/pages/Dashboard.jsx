@@ -11,7 +11,7 @@ import Caminho from "../components/Caminho";
 function Dashboard() {
   return (
     <>
-      <div className="flex min-h-screen ">
+      <div className="flex min-h-screen">
         <SideMenu />
         <div className="flex flex-col flex-1 min-w-0">
           <Header>
@@ -20,7 +20,7 @@ function Dashboard() {
           <div className="border border-gray-200 shadow-sm"/>
           <main className="flex-1 min-w-0 flex flex-col">
               <Caminho/>
-              <Outlet/>  
+              <Outlet/>
           </main>
           <Footer/>
         </div>
