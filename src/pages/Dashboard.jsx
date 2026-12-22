@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import "../App.css";
 import "../index.css";
 import Header from "../components/Header";
