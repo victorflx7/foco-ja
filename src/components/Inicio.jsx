@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
+import { auth, db } from "../../firebase";
 
 const dadosSemanais = [
   { dia: "Seg", minutos: 60, sessoes: 1 },
@@ -11,12 +14,97 @@ const dadosSemanais = [
   { dia: "Dom", minutos: 40, sessoes: 1 },
 ];
 
+const Duracoes = {
+  foco: 25 * 60,
+  pausa: 5 * 60,
+};
+
 function Inicio() {
   const navigate = useNavigate();
   const [modo, setModo] = useState("minutos");
+  const [modoTimer, setModoTimer] = useState("foco");
+  const [ativo, setAtivo] = useState(false);
+  const [segundosRestantes, setSegundosRestantes] = useState(Duracoes.foco);
+  const [atividades, setAtividades] = useState([]);
+  const [carregandoAtividades, setCarregandoAtividades] = useState(true);
+  const [buscaTema, setBuscaTema] = useState("");
+
+  const minutos = Math.floor(segundosRestantes / 60);
+  const segundos = segundosRestantes % 60;
+  const tempoFormatado = `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
+
+  function trocarModoTimer(novoModo) {
+    setModoTimer(novoModo);
+    setAtivo(false);
+    setSegundosRestantes(Duracoes[novoModo]);
+  }
+
+  function reiniciarTimer() {
+    setAtivo(false);
+    setSegundosRestantes(Duracoes[modoTimer]);
+  }
 
   const getValor = (item) => (modo === "minutos" ? item.minutos : item.sessoes);
   const maxValor = Math.max(...dadosSemanais.map(getValor), 1);
+
+  useEffect(() => {
+    if (!ativo) return;
+
+    const id = setInterval(() => {
+      setSegundosRestantes((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(id);
+  }, [ativo]);
+
+  useEffect(() => {
+    if (ativo && segundosRestantes === 0) {
+      setAtivo(false);
+    }
+  }, [ativo, segundosRestantes]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        setAtividades([]);
+        setCarregandoAtividades(false);
+        return;
+      }
+
+      setCarregandoAtividades(true);
+      try {
+        const q = query(
+          collection(db, "users", user.uid, "feynman"),
+          orderBy("criadoEm", "desc"),
+          limit(5),
+        );
+
+        const consulta = await getDocs(q);
+        const dados = consulta.docs.map((documento) => ({
+          id: documento.id,
+          ...documento.data(),
+        }));
+
+        setAtividades(dados);
+      } catch (erro) {
+        console.error("Erro ao buscar atividades:", erro);
+      } finally {
+        setCarregandoAtividades(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const atividadesFiltradas = atividades.filter((item) =>
+    item.tema?.toLowerCase().includes(buscaTema.trim().toLowerCase()),
+  );
+
+  const statusTimer = ativo
+    ? modoTimer === "foco"
+      ? "Em foco..."
+      : "Em pausa..."
+    : "Pronto para começar";
 
   return (
     <div className="flex flex-col gap-6 px-6 pb-8">
@@ -164,55 +252,151 @@ function Inicio() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className=" border rounded-2xl border-gray-200 bg-white p-5 flex flex-col gap-2">
+          <div className="border rounded-2xl border-gray-200 bg-white p-5 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <h2 className="text-xs text-gray-500 font-bold">Foco Rápido</h2>
               <span className="bg-green-200 text-green-800 font-bold text-[11px] px-2 py-0.5 rounded-full">
                 Pomodoro
               </span>
             </div>
+
             <div className="flex flex-col justify-center">
-            <div className="grid grid-cols-2 bg-gray-100 p-1 rounded-xl w-full gap-1">
-              <button
-                type="button"
-                aria-pressed={modo === "minutos"}
-                onClick={() => setModo("minutos")}
-                className={`py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  modo === "minutos"
-                    ? "bg-white text-gray-600 shadow-sm"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                Foco (25min)
-              </button>
+              <div className="grid grid-cols-2 bg-gray-100 p-1 rounded-xl w-full gap-1">
+                <button
+                  type="button"
+                  aria-pressed={modoTimer === "foco"}
+                  onClick={() => trocarModoTimer("foco")}
+                  className={`py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    modoTimer === "foco"
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  Foco (25min)
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={modoTimer === "pausa"}
+                  onClick={() => trocarModoTimer("pausa")}
+                  className={`py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    modoTimer === "pausa"
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  Pausa Curta (5min)
+                </button>
+              </div>
+
+              <div className="flex flex-col bg-gray-50 justify-center text-center h-40 mt-5 rounded-lg">
+                <h1 className="font-extrabold text-[50px] tracking-tighter tabular-nums">
+                  {tempoFormatado}
+                </h1>
+                <p className="font-semibold text-sm text-gray-500">
+                  {statusTimer}
+                </p>
+              </div>
+
+              <div className="flex flex-row gap-4 mt-5">
+                <button
+                  type="button"
+                  className="bg-[#4cb678] w-9/12 h-10 rounded-lg font-bold text-white text-sm cursor-pointer"
+                  onClick={() => setAtivo((prev) => !prev)}
+                >
+                  {ativo
+                    ? "Pausar"
+                    : modoTimer === "foco"
+                      ? "Iniciar Foco"
+                      : "Iniciar Pausa"}
+                </button>
+                <button
+                  type="button"
+                  className="bg-green-200 w-3/12 h-10 rounded-lg font-bold text-green-800 text-sm cursor-pointer"
+                  onClick={reiniciarTimer}
+                >
+                  Reiniciar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900">
+                Atividades Recentes
+              </h3>
+            </div>
+
+            <div className="flex flex-row gap-3">
+              <div className="inline-flex border border-gray-300 p-1 rounded-lg self-start sm:self-auto">
+                <input
+                  type="search"
+                  value={buscaTema}
+                  onChange={(e) => setBuscaTema(e.target.value)}
+                  placeholder="Buscar Tema..."
+                  className="px-2 text-sm outline-none placeholder:text-sm"
+                />
+              </div>
 
               <button
                 type="button"
-                aria-pressed={modo === "sessões"}
-                onClick={() => setModo("sessões")}
-                className={`py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  modo === "sessões"
-                    ? "bg-white text-gray-600 shadow-sm"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
+                className="flex flex-row text-[#05a35f] items-center justify-center gap-1 text-center cursor-pointer"
+                onClick={() => navigate("atividades")}
               >
-                Pausa Curta (5min)
+                <span className="font-bold text-sm">Ver todos</span>
+                <img src="/arrow_icon_green.svg" alt="" className="h-4" />
               </button>
             </div>
-            <div className="flex flex-col bg-gray-50 justify-center text-center h-40 mt-5 rounded-lg">
-                <h1 className="font-extrabold text-[50px] tracking-tighter">
-                  25:00
-                </h1>
-                <p className="font-semibold text-sm text-gray-500">Pronto para começar</p>
-            </div>
-            <div className="flex flex-row gap-4 mt-5">
-            <button className="bg-[#4cb678] w-9/12 h-10 rounded-lg font-bold text-white text-sm cursor-pointer">
-              Iniciar Foco
-            </button>
-            <button className="bg-green-200 w-3/12 h-10 rounded-lg font-bold text-green-800 text-sm cursor-pointer">
-              Reiniciar
-            </button>
-            </div>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-3 rounded-sm shadow-sm">
+              <div className="col-span-3 grid grid-cols-3 bg-gray-50 border-b border-gray-200">
+                <div className="flex flex-row gap-1.5 items-center px-5 py-4">
+                  <img src="/theme_icon.svg" alt="" className="h-5" />
+                  <p className="font-bold text-sm">Tema</p>
+                </div>
+                <div className="flex flex-row gap-1.5 items-center px-5 py-4">
+                  <img src="/method_icon.svg" alt="" className="h-5" />
+                  <p className="font-bold text-sm">Método</p>
+                </div>
+                <div className="flex flex-row gap-1.5 items-center px-5 py-4">
+                  <img src="/time_icon.svg" alt="" className="h-5" />
+                  <p className="font-bold text-sm">Criado em</p>
+                </div>
+              </div>
+
+              {carregandoAtividades ? (
+                <p className="col-span-3 px-5 py-4 text-sm text-gray-400">
+                  Carregando atividades...
+                </p>
+              ) : atividadesFiltradas.length === 0 ? (
+                <p className="col-span-3 px-5 py-4 text-sm text-gray-400">
+                  Nenhuma atividade encontrada.
+                </p>
+              ) : (
+                atividadesFiltradas.slice(0, 5).map((atividade) => (
+                  <Fragment key={atividade.id}>
+                    <p className="font-semibold px-5 py-4 text-sm">
+                      {atividade.tema}
+                    </p>
+                    <p className="font-semibold px-5 py-4 text-sm">
+                      {atividade.metodo}
+                    </p>
+                    <p className="font-semibold px-5 py-4 text-sm">
+                      {atividade.criadoEm?.toDate
+                        ? atividade.criadoEm
+                            .toDate()
+                            .toLocaleDateString("pt-BR")
+                        : "-"}
+                    </p>
+                    <div className="col-span-3 border-b border-gray-200" />
+                  </Fragment>
+                ))
+              )}
             </div>
           </div>
         </div>
