@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../../firebase";
+import { calcularSemana, comparar } from "../pages/Atividades";
 
 const dadosSemanais = [
   { dia: "Seg", minutos: 60, sessoes: 1 },
@@ -28,10 +29,11 @@ function Inicio() {
   const [atividades, setAtividades] = useState([]);
   const [carregandoAtividades, setCarregandoAtividades] = useState(true);
   const [buscaTema, setBuscaTema] = useState("");
-
   const minutos = Math.floor(segundosRestantes / 60);
   const segundos = segundosRestantes % 60;
   const tempoFormatado = `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
+  const sessoesHoje = comparar(atividades);
+  const sessoesSemana = calcularSemana(atividades);
 
   function trocarModoTimer(novoModo) {
     setModoTimer(novoModo);
@@ -115,7 +117,10 @@ function Inicio() {
           <h2 className="font-extrabold text-lg">Olá, Usuário! 👋</h2>
           <p className="text-gray-500 text-sm font-medium">
             Você já completou{" "}
-            <span className="font-bold text-emerald-600">3 sessões hoje</span>.
+            <span className="font-bold text-emerald-600">
+             {sessoesHoje}{" "}
+             {sessoesHoje === 1 ? "sessão hoje" : "sessões hoje"}
+            </span>.
             Continue nesse ritmo para manter sua sequência ativa.
           </p>
         </div>
@@ -140,10 +145,10 @@ function Inicio() {
               TOTAL DE SESSÕES
             </h2>
             <span className="bg-green-200 text-green-800 font-bold text-[11px] px-2 py-0.5 rounded-full">
-              +3 hoje
+              +{sessoesHoje} hoje.
             </span>
           </div>
-          <p className="font-bold text-2xl">9 sessões</p>
+          <p className="font-bold text-2xl">{sessoesSemana} {sessoesSemana === 1 ? "sessão" : "sessões"}</p>
           <p className="text-xs text-gray-400">Acumuladas esta semana</p>
         </div>
 
@@ -322,7 +327,7 @@ function Inicio() {
           </div>
         </div>
 
-        <div className="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 flex flex-col">
+        <div className="lg:col-span-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 flex flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
             <div>
               <h3 className="text-lg font-bold text-gray-900">

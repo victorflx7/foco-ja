@@ -2,9 +2,44 @@ import { auth, db } from "../../firebase";
 import { collection, getDocs } from "firebase/firestore";
 import { useState, useEffect } from "react";
 
-function Atividades() {
-  const [atividades, setAtividades] = useState([]);
+export function comparar(atividades) {
+  const hoje = new Date();
 
+  return atividades.filter((atividade) => {
+    const data = atividade.criadoEm?.toDate?.();
+    if (!data) return false;
+
+    return (
+      data.getFullYear() === hoje.getFullYear() &&
+      data.getMonth() === hoje.getMonth() &&
+      data.getDate() === hoje.getDate()
+    );
+  }).length;
+}
+
+export function calcularSemana(atividades) {
+  const agora = new Date();
+  const dia = agora.getDay();
+  const diff = dia === 0 ? 6 : dia - 1;
+  const inicioSemana = new Date(agora);
+  inicioSemana.setDate(agora.getDate() - diff);
+  inicioSemana.setHours(0, 0, 0, 0);
+
+  const fimSemana = new Date(inicioSemana);
+  fimSemana.setDate(inicioSemana.getDate() + 7);
+
+  return atividades.filter((atividade) => {
+    const data = atividade.criadoEm?.toDate?.();
+    if (!data) return false;
+
+    return data >= inicioSemana && data < fimSemana;
+
+  }).length;
+}
+
+export function Atividades() {
+  const [atividades, setAtividades] = useState([]);
+  
   useEffect(() => {
     async function buscarAtividades() {
       const uid = auth.currentUser?.uid;
@@ -49,7 +84,9 @@ function Atividades() {
               <p className="font-semibold px-5 py-4 text-sm">{atividade.tema}</p>
               <p className="font-semibold px-5 py-4 text-sm">{atividade.metodo}</p>
               <p className="font-semibold px-5 py-4 text-sm">
-                {atividade.criadoEm?.toDate().toLocaleDateString("pt-BR")}
+                {atividade.criadoEm?.toDate ?
+                atividade.criadoEm.toDate().toLocaleDateString("pt-BR")
+              : "-"}
               </p>
               <div className="col-span-3 border-b border-gray-200"></div>
             </>
@@ -59,5 +96,10 @@ function Atividades() {
     </>
   );
 }
-
 export default Atividades;
+
+
+
+  
+
+  
