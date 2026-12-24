@@ -348,7 +348,7 @@ function Inicio() {
           </p>
           <p className="text-xs text-gray-400">
             Recorde pessoal: {sequencia.recorde}{" "}
-            {sequencia.recorde === 1 ? "dia" : "dias"} dias
+            {sequencia.recorde === 1 ? "dia" : "dias"}
           </p>
         </div>
       </div>
