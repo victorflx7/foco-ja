@@ -1,160 +1,67 @@
-<div align="center">
-
 # Foco Já
 
-**"Pequenos passos, grandes conquistas."**
+> Pequenos passos, grandes conquistas.
 
-Aplicação web de apoio aos estudos, feita para ajudar estudantes a manterem o foco e acompanharem a própria evolução.
+Plataforma web responsiva de gestão de tempo e produtividade voltada para estudantes, reunindo organização de atividades, técnicas de estudo e acompanhamento de progresso em um só lugar.
 
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
-![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-</div>
+## Demonstração
 
----
+Acesse a aplicação online: **[foco-ja — abrir app](https://foco-ja.vercel.app/)**
 
-## Sobre o projeto
+<!-- Depois de tirar um print da tela principal, salve em public/preview.png e descomente a linha abaixo -->
+<!-- ![Preview do Foco Já](./public/preview.png) -->
 
-O **Foco Já** é um projeto pessoal criado para resolver um problema real: manter a constância nos estudos.
+## Funcionalidades
 
-A ideia é oferecer um espaço simples e agradável onde a pessoa possa organizar a rotina de estudo, acompanhar o progresso e celebrar as pequenas conquistas do dia a dia.
+- **Dashboard interativo:** visão geral da rotina de estudos, metas diárias com barras de progresso e gráficos semanais de produtividade.
+- **Gestão de atividades:** organização intuitiva de tarefas e sessões de estudo por meio de interface responsiva (desktop e mobile).
+- **Cronômetro Pomodoro:** sessões focadas para manter ritmo e consistência nos estudos.
+- **Método Feynman em 5 etapas:** fluxo guiado em abas para consolidar conteúdos e validar o aprendizado.
+- **Autenticação completa:** cadastro, login, logout e recuperação de senha com e-mail e senha via Firebase Authentication, com mensagens de validação em português e rotas protegidas.
+- **Persistência por usuário:** dados sincronizados individualmente no Cloud Firestore.
 
-### Escopo
+## Tecnologias utilizadas
 
-O Foco Já é um projeto **full stack**, pensado para cobrir o ciclo completo de uma aplicação web:
+- **Front-end:** React, Vite, React Router e Tailwind CSS
+- **Back-end as a Service:** Firebase (Authentication e Cloud Firestore)
+- **Deploy:** Vercel (CI/CD integrado ao GitHub)
 
-- **Front-end** em React, com interface responsiva e navegação entre telas
-- **Back-end** em C# com ASP.NET Core, expondo uma API REST
-- **Integração com APIs**, tanto a própria API do projeto quanto serviços externos
-- **Banco de dados SQL Server** para armazenar os dados da aplicação
-- **Autenticação** de usuários com Firebase (usado apenas para login e cadastro)
-- **Deploy** em produção, com o projeto acessível online
+## Como executar localmente
 
----
+1. Clone o repositório:
+   ```bash
+   git clone [https://github.com/victorflx7/foco-ja.git](https://github.com/victorflx7/foco-ja.git)
+   cd foco-ja
+   ```
 
-## Tecnologias
+2. Instale as dependências:
+   ```bash
+   npm install
+   ```
 
-| Tecnologia | Para que serve |
-| --- | --- |
-| [React](https://react.dev/) | Construção da interface com componentes |
-| [React Router](https://reactrouter.com/) | Navegação entre páginas e rotas aninhadas |
-| [Tailwind CSS](https://tailwindcss.com/) | Estilização com classes utilitárias |
-| [Vite](https://vite.dev/) | Ambiente de desenvolvimento e build do front-end |
-| [Firebase Authentication](https://firebase.google.com/docs/auth) | Cadastro e login de usuários |
-| JavaScript (JSX) | Linguagem do projeto |
-| [C#](https://learn.microsoft.com/dotnet/csharp/) e [ASP.NET Core](https://dotnet.microsoft.com/apps/aspnet) | Back-end e API REST |
-| API REST | Comunicação entre o front-end e o back-end |
-| [SQL Server](https://www.microsoft.com/sql-server) | Banco de dados relacional da aplicação |
-| [Vercel](https://vercel.com/) | Deploy da aplicação |
+3. Crie um arquivo `.env` na raiz do projeto com as credenciais do seu projeto Firebase:
+   ```env
+   VITE_FIREBASE_API_KEY=sua_api_key
+   VITE_FIREBASE_AUTH_DOMAIN=seu_auth_domain
+   VITE_FIREBASE_PROJECT_ID=seu_project_id
+   VITE_FIREBASE_STORAGE_BUCKET=seu_storage_bucket
+   VITE_FIREBASE_MESSAGING_SENDER_ID=seu_messaging_sender_id
+   VITE_FIREBASE_APP_ID=seu_app_id
+   VITE_FIREBASE_MEASUREMENT_ID=seu_measurement_id
+   ```
 
----
-
-## Como instalar e rodar
-
-### Pré-requisitos
-
-- [Node.js](https://nodejs.org/) (versão LTS recomendada)
-- npm (já vem com o Node.js)
-- [Git](https://git-scm.com/)
-- Uma conta Google para criar o projeto no Firebase
-
-### Passo a passo
-
-**1. Clone o repositório**
-
-```bash
-git clone https://github.com/victorflx7/foco-ja.git
-cd foco-ja
-```
-
-**2. Instale as dependências**
-
-```bash
-npm install
-```
-
-**3. Configure o Firebase**
-
-1. Acesse o [Console do Firebase](https://console.firebase.google.com/) e crie um projeto.
-2. Adicione um app **Web** ao projeto e copie as credenciais fornecidas.
-3. No menu **Authentication**, abra a aba **Sign-in method** e ative o provedor **E-mail/senha**.
-4. Na raiz do projeto, crie um arquivo `.env` com as suas credenciais. O arquivo `firebase.js` já lê essas variáveis:
-
-```env
-VITE_FIREBASE_API_KEY=sua_api_key
-VITE_FIREBASE_AUTH_DOMAIN=seu_projeto.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=seu_projeto
-VITE_FIREBASE_STORAGE_BUCKET=seu_projeto.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=seu_sender_id
-VITE_FIREBASE_APP_ID=seu_app_id
-VITE_FIREBASE_MEASUREMENT_ID=seu_measurement_id
-```
-
-> **Importante:** o `.env` já está no `.gitignore`, então suas credenciais não vão para o GitHub. Nunca coloque essas chaves direto no código.
-
-**4. Rode o projeto**
-
-```bash
-npm run dev
-```
-
-Abra o endereço que aparecer no terminal (normalmente `http://localhost:5173`) no navegador.
-
----
-
-## Estrutura do projeto
-
-```
-foco-ja/
-├── components/          # Componentes reutilizáveis
-│   ├── Header.jsx
-│   ├── Footer.jsx
-│   └── SideMenu.jsx
-├── public/              # Logo e ícones SVG
-├── src/
-│   ├── assets/          # Imagens do projeto
-│   ├── pages/           # Telas do app
-│   │   ├── Home.jsx
-│   │   ├── Login.jsx
-│   │   └── Dashboard.jsx
-│   ├── App.jsx          # Mapa de rotas da aplicação
-│   ├── App.css
-│   ├── index.css        # Estilos globais e Tailwind
-│   └── main.jsx         # Ponto de entrada
-├── firebase.js          # Configuração do Firebase (lê as variáveis do .env)
-├── index.html
-├── vite.config.js
-├── eslint.config.js
-└── package.json
-```
-
-### Rotas
-
-| Rota | Tela | Acesso |
-| --- | --- | --- |
-| `/` | Home | Público |
-| `/login` | Login e cadastro | Público |
-| `/dashboard` | Dashboard | Área do usuário |
-
----
-
-## Como contribuir
-
-Por ser um projeto de estudo, sugestões e feedbacks são muito bem-vindos.
-
-1. Faça um fork do projeto
-2. Crie uma branch para a sua alteração (`git checkout -b feat/minha-ideia`)
-3. Faça o commit (`git commit -m "feat: descrição da mudança"`)
-4. Envie para a sua branch (`git push origin feat/minha-ideia`)
-5. Abra um Pull Request
-
----
+4. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm run build # opcional, para testar o build de produção
+   npm run dev
+   ```
 
 ## Autor
 
-**Victor**
-Estudante de tecnologia, brasileiro, morando em Bragança, Portugal.
-
-- GitHub: [@victorflx7](https://github.com/victorflx7)
+Desenvolvido por **Victor Santos Matos** — [GitHub](https://github.com/victorflx7)
