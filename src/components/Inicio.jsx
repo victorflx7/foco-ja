@@ -1,6 +1,13 @@
 import { Fragment, useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+} from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../../firebase";
 import { calcularSemana, comparar } from "../pages/Atividades";
@@ -20,33 +27,52 @@ const Duracoes = {
   pausa: 5 * 60,
 };
 
-export function calcularMetodoMaisUsado(atividades) {
-    if (atividades.length === 0) {
-      return {metodo: "-", percentual: 0}
-    }
-
-    const contagem = {};
-    let metodo = "-";
-    let maiorQtd = 0;
-
-    for (const item of atividades) {
-      const nome = item.metodo || "Outro";
-
-      if (contagem[nome]) {
-        contagem[nome] = contagem[nome] + 1;
-      } else {
-        contagem[nome] = 1;
-      }
-
-      if (contagem[nome] > maiorQtd) {
-        maiorQtd = contagem[nome];
-        metodo = nome;
-      }
-    }
-    const percentual = Math.round((maiorQtd / atividades.length) * 100);
-
-    return {metodo: metodo, percentual: percentual};
+function calcularMetodoMaisUsado(atividades) {
+  if (atividades.length === 0) {
+    return { metodo: "-", percentual: 0 };
   }
+
+  const contagem = {};
+  let metodo = "-";
+  let maiorQtd = 0;
+
+  for (const item of atividades) {
+    const nome = item.metodo || "Outro";
+
+    if (contagem[nome]) {
+      contagem[nome] = contagem[nome] + 1;
+    } else {
+      contagem[nome] = 1;
+    }
+
+    if (contagem[nome] > maiorQtd) {
+      maiorQtd = contagem[nome];
+      metodo = nome;
+    }
+  }
+  const percentual = Math.round((maiorQtd / atividades.length) * 100);
+
+  return { metodo: metodo, percentual: percentual };
+}
+
+function calcularTempoFocado(sessoes, metaMinutos = 240) {
+  let totalSegundos = 0;
+  for (const item of sessoes) {
+    totalSegundos += Number(item.duracaoSegundos) || 0;
+  }
+  const totalMinutos = Math.floor(totalSegundos / 60);
+  const horas = Math.floor(totalMinutos / 60);
+  const restoMinutos = totalMinutos % 60;
+  const porcentagem = Math.round((totalMinutos / metaMinutos) * 100);
+  const progresso = Math.min(100, porcentagem);
+  let texto = `${totalMinutos}min`;
+  if (horas > 0) {
+    texto = `${horas}h${String(restoMinutos).padStart(2, "0")}min`;
+  }
+
+  return { texto, progresso };
+}
+
 function Inicio() {
   const navigate = useNavigate();
   const [modo, setModo] = useState("minutos");
@@ -62,6 +88,9 @@ function Inicio() {
   const sessoesHoje = comparar(atividades);
   const sessoesSemana = calcularSemana(atividades);
   const metodoTop = calcularMetodoMaisUsado(atividades);
+  const [sessoesPomodoro, setSessoesPomodoro] = useState([]);
+  const tempoFocado = calcularTempoFocado(sessoesPomodoro);
+
   function trocarModoTimer(novoModo) {
     setModoTimer(novoModo);
     setAtivo(false);
@@ -87,15 +116,10 @@ function Inicio() {
   }, [ativo]);
 
   useEffect(() => {
-    if (ativo && segundosRestantes === 0) {
-      setAtivo(false);
-    }
-  }, [ativo, segundosRestantes]);
-
-  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         setAtividades([]);
+        setSessoesPomodoro([]);
         setCarregandoAtividades(false);
         return;
       }
@@ -105,7 +129,6 @@ function Inicio() {
         const q = query(
           collection(db, "users", user.uid, "feynman"),
           orderBy("criadoEm", "desc"),
-          limit(5),
         );
 
         const consulta = await getDocs(q);
@@ -115,6 +138,15 @@ function Inicio() {
         }));
 
         setAtividades(dados);
+
+        const consultaPomodoro = await getDocs(
+          collection(db, "users", user.uid, "pomodoroSessions"),
+        );
+        const dadosPomodoro = consultaPomodoro.docs.map((documento) => ({
+          id: documento.id,
+          ...documento.data(),
+        }));
+        setSessoesPomodoro(dadosPomodoro);
       } catch (erro) {
         console.error("Erro ao buscar atividades:", erro);
       } finally {
@@ -135,6 +167,39 @@ function Inicio() {
       : "Em pausa..."
     : "Pronto para começar";
 
+  useEffect(() => {
+    if (!ativo || segundosRestantes > 0) return;
+
+    setAtivo(false);
+    setSegundosRestantes(Duracoes[modoTimer]);
+    if (modoTimer !== "foco") return;
+
+    async function salvarSessao() {
+      const uid = auth.currentUser?.uid;
+
+      if (!uid) return;
+
+      try {
+        const docRef = await addDoc(
+          collection(db, "users", uid, "pomodoroSessions"),
+          {
+            duracaoSegundos: Duracoes.foco,
+            concluidoEm: serverTimestamp(),
+          },
+        );
+
+        setSessoesPomodoro((prev) => [
+          ...prev,
+          { id: docRef.id, duracaoSegundos: Duracoes.foco },
+        ]);
+      } catch (error) {
+        console.error("Erro ao salvar Pomodoro:", error);
+      }
+    }
+
+    salvarSessao();
+  }, [ativo, segundosRestantes, modoTimer]);
+
   return (
     <div className="flex flex-col gap-6 px-6 pb-8">
       <h1 className="font-bold text-2xl">Dashboard</h1>
@@ -145,10 +210,9 @@ function Inicio() {
           <p className="text-gray-500 text-sm font-medium">
             Você já completou{" "}
             <span className="font-bold text-emerald-600">
-             {sessoesHoje}{" "}
-             {sessoesHoje === 1 ? "sessão hoje" : "sessões hoje"}
-            </span>.
-            Continue nesse ritmo para manter sua sequência ativa.
+              {sessoesHoje} {sessoesHoje === 1 ? "sessão hoje" : "sessões hoje"}
+            </span>
+            . Continue nesse ritmo para manter sua sequência ativa.
           </p>
         </div>
 
@@ -175,21 +239,28 @@ function Inicio() {
               +{sessoesHoje} hoje
             </span>
           </div>
-          <p className="font-bold text-2xl">{sessoesSemana} {sessoesSemana === 1 ? "sessão" : "sessões"}</p>
+          <p className="font-bold text-2xl">
+            {sessoesSemana} {sessoesSemana === 1 ? "sessão" : "sessões"}
+          </p>
           <p className="text-xs text-gray-400">Acumuladas esta semana</p>
         </div>
 
         <div className="border rounded-2xl border-gray-200 bg-white p-5 flex flex-col gap-2">
           <h2 className="text-xs text-gray-500 font-bold">MÉTODO MAIS USADO</h2>
           <p className="font-bold text-2xl">{metodoTop.metodo}</p>
-          <p className="text-xs text-gray-400">{metodoTop.percentual}% das atividades</p>
+          <p className="text-xs text-gray-400">
+            {metodoTop.percentual}% das atividades
+          </p>
         </div>
 
         <div className="border rounded-2xl border-gray-200 bg-white p-5 flex flex-col gap-2">
           <h2 className="text-xs text-gray-500 font-bold">TEMPO EM FOCO</h2>
-          <p className="font-bold text-2xl">2h45min</p>
+          <p className="font-bold text-2xl">{tempoFocado.texto}</p>
           <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div className="h-full w-3/4 bg-emerald-500 rounded-full" />
+            <div
+              className="h-full bg-emerald-500 rounded-full"
+              style={{ width: `${tempoFocado.progresso}%` }}
+            />
           </div>
         </div>
 
@@ -354,7 +425,7 @@ function Inicio() {
           </div>
         </div>
 
-        <div className="lg:col-span-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 flex flex-col">
+        <div className="lg:col-span-3 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 flex flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
             <div>
               <h3 className="text-lg font-bold text-gray-900">
