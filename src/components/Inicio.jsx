@@ -73,6 +73,72 @@ function calcularTempoFocado(sessoes, metaMinutos = 240) {
   return { texto, progresso };
 }
 
+function converterParaData(valor) {
+  if (!valor) return null;
+  const data = valor.toDate ? valor.toDate() : new Date(valor);
+  return Number.isNaN(data.getTime()) ? null : data;
+}
+
+function gerarChaveDia(data) {
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function calcularSequencia(atividades = [], sessoesPomodoro = []) {
+  const diasUnicos = new Set();
+
+  for (const item of atividades) {
+    const data = converterParaData(item.criadoEm);
+    if (data) diasUnicos.add(gerarChaveDia(data));
+  }
+
+  for (const sessao of sessoesPomodoro) {
+    const data = converterParaData(sessao.concluidoEm);
+    if (data) diasUnicos.add(gerarChaveDia(data));
+  }
+
+  if (diasUnicos.size === 0) {
+    return { atual: 0, recorde: 0 };
+  }
+
+  let atual = 0;
+  const cursor = new Date();
+  cursor.setHours(12, 0, 0, 0);
+
+  if (!diasUnicos.has(gerarChaveDia(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  while (diasUnicos.has(gerarChaveDia(cursor))) {
+    atual += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  const diasOrdenados = Array.from(diasUnicos).sort();
+  let recorde = 1;
+  let sequencia = 1;
+
+  for (let i = 1; i < diasOrdenados.length; i++) {
+    const [ano, mes, dia] = diasOrdenados[i - 1].split("-").map(Number);
+    const proximoDia = new Date(ano, mes - 1, dia, 12);
+    proximoDia.setDate(proximoDia.getDate() + 1);
+
+    if (gerarChaveDia(proximoDia) === diasOrdenados[i]) {
+      sequencia += 1;
+    } else {
+      sequencia = 1;
+    }
+
+    if (sequencia > recorde) {
+      recorde = sequencia;
+    }
+  }
+
+  return { atual, recorde };
+}
+
 function Inicio() {
   const navigate = useNavigate();
   const [modo, setModo] = useState("minutos");
@@ -90,6 +156,7 @@ function Inicio() {
   const metodoTop = calcularMetodoMaisUsado(atividades);
   const [sessoesPomodoro, setSessoesPomodoro] = useState([]);
   const tempoFocado = calcularTempoFocado(sessoesPomodoro);
+  const sequencia = calcularSequencia(atividades, sessoesPomodoro);
 
   function trocarModoTimer(novoModo) {
     setModoTimer(novoModo);
@@ -190,7 +257,11 @@ function Inicio() {
 
         setSessoesPomodoro((prev) => [
           ...prev,
-          { id: docRef.id, duracaoSegundos: Duracoes.foco },
+          {
+            id: docRef.id,
+            duracaoSegundos: Duracoes.foco,
+            concluidoEm: new Date(),
+          },
         ]);
       } catch (error) {
         console.error("Erro ao salvar Pomodoro:", error);
@@ -271,8 +342,14 @@ function Inicio() {
             </h2>
             <span className="text-xs">🔥</span>
           </div>
-          <p className="font-bold text-2xl">5 dias seguidos</p>
-          <p className="text-xs text-gray-400">Recorde pessoal: 12 dias</p>
+          <p className="font-bold text-2xl">
+            {sequencia.atual}{" "}
+            {sequencia.atual === 1 ? "dia seguido" : "dias seguidos"}
+          </p>
+          <p className="text-xs text-gray-400">
+            Recorde pessoal: {sequencia.recorde}{" "}
+            {sequencia.recorde === 1 ? "dia" : "dias"} dias
+          </p>
         </div>
       </div>
 
