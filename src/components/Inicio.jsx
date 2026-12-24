@@ -20,6 +20,33 @@ const Duracoes = {
   pausa: 5 * 60,
 };
 
+export function calcularMetodoMaisUsado(atividades) {
+    if (atividades.length === 0) {
+      return {metodo: "-", percentual: 0}
+    }
+
+    const contagem = {};
+    let metodo = "-";
+    let maiorQtd = 0;
+
+    for (const item of atividades) {
+      const nome = item.metodo || "Outro";
+
+      if (contagem[nome]) {
+        contagem[nome] = contagem[nome] + 1;
+      } else {
+        contagem[nome] = 1;
+      }
+
+      if (contagem[nome] > maiorQtd) {
+        maiorQtd = contagem[nome];
+        metodo = nome;
+      }
+    }
+    const percentual = Math.round((maiorQtd / atividades.length) * 100);
+
+    return {metodo: metodo, percentual: percentual};
+  }
 function Inicio() {
   const navigate = useNavigate();
   const [modo, setModo] = useState("minutos");
@@ -34,7 +61,7 @@ function Inicio() {
   const tempoFormatado = `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
   const sessoesHoje = comparar(atividades);
   const sessoesSemana = calcularSemana(atividades);
-
+  const metodoTop = calcularMetodoMaisUsado(atividades);
   function trocarModoTimer(novoModo) {
     setModoTimer(novoModo);
     setAtivo(false);
@@ -145,7 +172,7 @@ function Inicio() {
               TOTAL DE SESSÕES
             </h2>
             <span className="bg-green-200 text-green-800 font-bold text-[11px] px-2 py-0.5 rounded-full">
-              +{sessoesHoje} hoje.
+              +{sessoesHoje} hoje
             </span>
           </div>
           <p className="font-bold text-2xl">{sessoesSemana} {sessoesSemana === 1 ? "sessão" : "sessões"}</p>
@@ -154,8 +181,8 @@ function Inicio() {
 
         <div className="border rounded-2xl border-gray-200 bg-white p-5 flex flex-col gap-2">
           <h2 className="text-xs text-gray-500 font-bold">MÉTODO MAIS USADO</h2>
-          <p className="font-bold text-2xl">Feynman</p>
-          <p className="text-xs text-gray-400">78% das atividades</p>
+          <p className="font-bold text-2xl">{metodoTop.metodo}</p>
+          <p className="text-xs text-gray-400">{metodoTop.percentual}% das atividades</p>
         </div>
 
         <div className="border rounded-2xl border-gray-200 bg-white p-5 flex flex-col gap-2">
