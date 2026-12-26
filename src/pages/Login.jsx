@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signOut,
   updateProfile,
 } from "firebase/auth";
 import { auth } from "../../firebase";
@@ -55,6 +56,11 @@ function Login() {
       if (modoCadastro) {
         const cred = await createUserWithEmailAndPassword(auth, email, senha);
         await updateProfile(cred.user, {displayName: nome});
+        await signOut(auth);
+        setModoCadastro(false);
+        setSenha("");
+        setConfirmarSenha("");
+        return;
       } else {
         await signInWithEmailAndPassword(auth, email, senha);
       }
